@@ -4,6 +4,8 @@ Rewrites [`khoiron14/kasir`](https://github.com/khoiron14/kasir) (Laravel 5/PHP 
 [Laravel for Go](https://laravel.com/go/docs) application, plus a static build that runs the same
 register in the browser on GitHub Pages.
 
+**Live (no server, WebAssembly):** https://katsugtgz.github.io/kasir/
+
 ## What it does
 
 - Register: pick items, adjust quantity, pay, print a receipt.
