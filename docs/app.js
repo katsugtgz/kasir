@@ -1,160 +1,222 @@
-const flash = document.getElementById("flash");
-const itemsEl = document.getElementById("items");
-const cartEl = document.getElementById("cart");
-const totalEl = document.getElementById("total");
-const salesEl = document.getElementById("sales");
-const receiptEl = document.getElementById("receipt");
-const paidEl = document.getElementById("paid");
+const flashEl = document.getElementById("flash");
+const pickRows = document.getElementById("pickRows");
+const cartRows = document.getElementById("cartRows");
+const saleRows = document.getElementById("saleRows");
+const catalogRows = document.getElementById("catalogRows");
+const itemName = document.getElementById("itemName");
+const itemQty = document.getElementById("itemQty");
+const totalHarga = document.getElementById("totalHarga");
+const totalBayar = document.getElementById("totalBayar");
+const userDropdown = document.getElementById("userDropdown");
 
 let api;
-let lastSale = null;
+let picked = null;
 
 const rupiah = (value) =>
     "Rp " + Number(value || 0).toLocaleString("id-ID", { maximumFractionDigits: 0 });
 
 function toast(message) {
-    flash.textContent = message;
-    flash.hidden = !message;
+    flashEl.textContent = message;
+    flashEl.classList.toggle("hidden", !message);
+
+    clearTimeout(toast.timer);
     if (message) {
-        clearTimeout(toast.timer);
-        toast.timer = setTimeout(() => { flash.hidden = true; }, 4000);
+        toast.timer = setTimeout(() => flashEl.classList.add("hidden"), 4000);
     }
-}
-
-function parse(raw) {
-    const payload = JSON.parse(raw);
-    if (!payload.ok) {
-        toast(payload.error || "Terjadi kesalahan.");
-        return null;
-    }
-    return payload;
-}
-
-function render(state) {
-    state.cart = state.cart || [];
-    state.sales = state.sales || [];
-    state.items = state.items || [];
-
-    itemsEl.innerHTML = "";
-
-    if (state.items.length === 0) {
-        itemsEl.innerHTML = '<p class="muted">Belum ada barang.</p>';
-    }
-
-    for (const item of state.items) {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-            <div class="name"></div>
-            <div class="meta">Stok ${item.stock}</div>
-            <div>${rupiah(item.price)}</div>`;
-        card.querySelector(".name").textContent = item.name;
-
-        const add = document.createElement("button");
-        add.className = "primary";
-        add.textContent = "Tambah";
-        add.disabled = item.stock < 1;
-        add.onclick = () => apply(api.addToCart(item.id, 1));
-        card.appendChild(add);
-
-        const remove = document.createElement("button");
-        remove.className = "ghost";
-        remove.textContent = "Hapus barang";
-        remove.onclick = () => apply(api.deleteItem(item.id));
-        card.appendChild(remove);
-
-        itemsEl.appendChild(card);
-    }
-
-    cartEl.innerHTML = "";
-    for (const line of state.cart) {
-        const item = state.items.find((candidate) => candidate.id === line.item_id);
-        if (!item) continue;
-
-        const row = document.createElement("tr");
-        row.innerHTML = `
-            <td></td>
-            <td class="num"></td>
-            <td class="num">${rupiah(item.price * line.qty)}</td>
-            <td></td>`;
-        row.children[0].textContent = item.name;
-
-        const input = document.createElement("input");
-        input.type = "number";
-        input.className = "qty";
-        input.min = "0";
-        input.max = String(item.stock);
-        input.value = String(line.qty);
-        input.onchange = () => apply(api.setQty(item.id, Number(input.value)));
-        row.children[1].appendChild(input);
-
-        const drop = document.createElement("button");
-        drop.className = "ghost";
-        drop.textContent = "Hapus";
-        drop.onclick = () => apply(api.setQty(item.id, 0));
-        row.children[3].appendChild(drop);
-
-        cartEl.appendChild(row);
-    }
-
-    if (state.cart.length === 0) {
-        cartEl.innerHTML = '<tr><td colspan="4" class="muted">Keranjang kosong.</td></tr>';
-    }
-
-    totalEl.textContent = rupiah(state.total);
-    paidEl.value = state.total === 0 ? 0 : state.total;
-    paidEl.min = String(state.total);
-    document.getElementById("pay").disabled = state.total === 0;
-
-    salesEl.innerHTML = "";
-    for (const sale of state.sales.slice(0, 20)) {
-        const row = document.createElement("tr");
-        row.innerHTML = "<td></td><td class='muted'></td><td class='num'></td><td class='num'></td><td class='num'></td>";
-        row.children[0].textContent = sale.code;
-        row.children[1].textContent = sale.at;
-        row.children[2].textContent = rupiah(sale.total);
-        row.children[3].textContent = rupiah(sale.paid);
-        row.children[4].textContent = rupiah(sale.change);
-        salesEl.appendChild(row);
-    }
-    if (state.sales.length === 0) {
-        salesEl.innerHTML = '<tr><td colspan="5" class="muted">Belum ada transaksi.</td></tr>';
-    }
-
-    renderReceipt();
-}
-
-function renderReceipt() {
-    if (!lastSale) {
-        receiptEl.innerHTML = '<span class="muted">Belum ada transaksi.</span>';
-        return;
-    }
-
-    const lines = lastSale.lines
-        .map((line) => `${line.qty}x ${line.name} — ${rupiah(line.subtotal)}`)
-        .join("<br>");
-
-    receiptEl.innerHTML = `
-        <div class="sale">
-            <strong>${lastSale.code}</strong><br>
-            ${lines}<br>
-            Total ${rupiah(lastSale.total)} · Bayar ${rupiah(lastSale.paid)} · Kembali ${rupiah(lastSale.change)}
-        </div>`;
 }
 
 function apply(raw) {
-    const payload = parse(raw);
-    if (!payload) return;
+    const payload = JSON.parse(raw);
+    if (!payload.ok) {
+        toast(payload.error || "Terjadi kesalahan.");
+        return;
+    }
 
-    if (payload.sale) lastSale = payload.sale;
     render(payload.state);
 }
+
+function thumb() {
+    return '<div class="thumb">Foto</div>';
+}
+
+function render(state) {
+    const items = state.items || [];
+    const cart = state.cart || [];
+    const sales = state.sales || [];
+
+    document.getElementById("today").value = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit", month: "long", year: "numeric",
+    });
+
+    pickRows.innerHTML = items
+        .map((item, index) => `
+            <tr>
+                <th scope="row">${index + 1}</th>
+                <td>${escapeHtml(item.name)}</td>
+                <td>${escapeHtml(item.category || "Tanpa Kategori")}</td>
+                <td>${thumb()}</td>
+                <td>${rupiah(item.price)}</td>
+                <td>${item.stock}</td>
+                <td><button type="button" class="btn btn-sm btn-primary" data-pick="${item.id}">Pilih</button></td>
+            </tr>`)
+        .join("");
+
+    pickRows.querySelectorAll("[data-pick]").forEach((button) => {
+        button.onclick = () => {
+            const item = items.find((candidate) => candidate.id === Number(button.dataset.pick));
+            picked = item;
+            itemName.value = item.name;
+            itemQty.max = item.stock;
+            if (Number(itemQty.value) > item.stock) itemQty.value = item.stock;
+            document.getElementById("pilihBarang").classList.remove("show");
+        };
+    });
+
+    if (cart.length === 0) {
+        cartRows.innerHTML = '<tr><td colspan="8">Belum ada barang di keranjang.</td></tr>';
+    } else {
+        cartRows.innerHTML = cart
+            .map((line, index) => {
+                const item = items.find((candidate) => candidate.id === line.item_id) || { name: "?", category: "", price: 0, stock: 0 };
+                return `
+                    <tr>
+                        <th scope="row">${index + 1}</th>
+                        <td>${escapeHtml(item.name)}</td>
+                        <td>${escapeHtml(item.category || "Tanpa Kategori")}</td>
+                        <td>${thumb()}</td>
+                        <td>${rupiah(item.price)}</td>
+                        <td>${line.qty}</td>
+                        <td>${rupiah(item.price * line.qty)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" data-ubah="${item.id}" data-max="${item.stock}" data-qty="${line.qty}">Ubah</button>
+                            <button class="btn btn-sm btn-danger" data-hapus="${item.id}">Hapus</button>
+                        </td>
+                    </tr>`;
+            })
+            .join("");
+
+        cartRows.querySelectorAll("[data-ubah]").forEach((button) => {
+            button.onclick = () => {
+                const current = Number(button.dataset.qty);
+                const max = Number(button.dataset.max);
+                const next = window.prompt("Masukkan jumlah (Unit):", String(current));
+                if (next === null) return;
+                apply(api.setQty(Number(button.dataset.ubah), Math.min(Number(next), max)));
+            };
+        });
+
+        cartRows.querySelectorAll("[data-hapus]").forEach((button) => {
+            button.onclick = () => apply(api.setQty(Number(button.dataset.hapus), 0));
+        });
+    }
+
+    totalHarga.value = state.total || 0;
+    totalBayar.min = String(state.total || 0);
+    if (!totalBayar.value || Number(totalBayar.value) < Number(state.total || 0)) {
+        totalBayar.value = state.total ? state.total : "";
+    }
+
+    if (sales.length === 0) {
+        saleRows.innerHTML = '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+    } else {
+        saleRows.innerHTML = sales
+            .map((sale, index) => `
+                <tr data-sale="${index}" style="cursor: pointer">
+                    <th scope="row">${index + 1}</th>
+                    <td>Kasir Demo</td>
+                    <td>${rupiah(sale.total)}</td>
+                    <td>${rupiah(sale.paid)}</td>
+                    <td>${escapeHtml(sale.at)}</td>
+                </tr>`)
+            .join("");
+
+        saleRows.querySelectorAll("[data-sale]").forEach((row) => {
+            row.onclick = () => showDetail(sales[Number(row.dataset.sale)]);
+        });
+    }
+
+    catalogRows.innerHTML = items
+        .map((item, index) => `
+            <tr>
+                <th scope="row">${index + 1}</th>
+                <td>${escapeHtml(item.name)}</td>
+                <td>${escapeHtml(item.category || "Tanpa Kategori")}</td>
+                <td>${thumb()}</td>
+                <td>${rupiah(item.price)}</td>
+                <td>${item.stock}</td>
+                <td><button class="btn btn-sm btn-danger" data-drop="${item.id}">Hapus</button></td>
+            </tr>`)
+        .join("");
+
+    catalogRows.querySelectorAll("[data-drop]").forEach((button) => {
+        button.onclick = () => apply(api.deleteItem(Number(button.dataset.drop)));
+    });
+}
+
+function showDetail(sale) {
+    document.getElementById("detailBody").innerHTML = `
+        <div class="float-right"><b>${escapeHtml(sale.at)}</b></div>
+        <table class="table table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Nama Barang</th>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Foto</th>
+                    <th scope="col">Harga</th>
+                    <th scope="col">Jumlah</th>
+                    <th scope="col">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${sale.lines.map((line, index) => `
+                    <tr>
+                        <th scope="row">${index + 1}</th>
+                        <td>${escapeHtml(line.name)}</td>
+                        <td>${escapeHtml(line.category || "Tanpa Kategori")}</td>
+                        <td>${thumb()}</td>
+                        <td>${rupiah(line.price)}</td>
+                        <td>${line.qty}</td>
+                        <td>${rupiah(line.subtotal)}</td>
+                    </tr>`).join("")}
+            </tbody>
+        </table>
+        <p><b>Total Harga:</b> ${rupiah(sale.total)} &nbsp; <b>Total Bayar:</b> ${rupiah(sale.paid)} &nbsp; <b>Kembalian:</b> ${rupiah(sale.change)}</p>`;
+
+    document.getElementById("detailTransaksi").classList.add("show");
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
+    }[character]));
+}
+
+document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-toggle='modal']");
+    if (toggle) {
+        const modal = document.querySelector(toggle.getAttribute("data-target"));
+        if (modal) modal.classList.add("show");
+    }
+
+    const dismiss = event.target.closest("[data-dismiss='modal']");
+    if (dismiss) {
+        const open = dismiss.closest(".modal");
+        if (open) open.classList.remove("show");
+    }
+
+    if (event.target.closest(".dropdown-toggle")) {
+        event.preventDefault();
+        userDropdown.classList.toggle("show");
+    }
+});
 
 async function waitForApi(attempts = 100) {
     for (let i = 0; i < attempts; i++) {
         if (window.kasir) return window.kasir;
         await new Promise((resolve) => setTimeout(resolve, 50));
     }
+
     throw new Error("Go runtime tidak siap");
 }
 
@@ -166,22 +228,43 @@ async function start() {
     api = await waitForApi();
     render(JSON.parse(api.state()));
 
-    document.getElementById("pay").onclick = () => apply(api.checkout(Number(paidEl.value)));
-    document.getElementById("clear").onclick = () => apply(api.clearCart());
-    document.getElementById("add-item").onclick = () => {
-        const name = document.getElementById("new-name").value.trim();
-        const price = Number(document.getElementById("new-price").value);
-        const stock = Number(document.getElementById("new-stock").value);
-        if (!name) {
-            toast("Nama barang wajib diisi.");
+    document.getElementById("addForm").onsubmit = (event) => {
+        event.preventDefault();
+        if (!picked) {
+            toast("Pilih barang dulu.");
             return;
         }
-        document.getElementById("new-name").value = "";
-        apply(api.addItem(name, price, stock));
+
+        apply(api.addToCart(picked.id, Number(itemQty.value || 1)));
+        picked = null;
+        itemName.value = "";
+        itemQty.value = 1;
+    };
+
+    document.getElementById("payForm").onsubmit = (event) => {
+        event.preventDefault();
+        apply(api.checkout(Number(totalBayar.value || 0)));
+        totalBayar.value = "";
+    };
+
+    document.getElementById("itemForm").onsubmit = (event) => {
+        event.preventDefault();
+        apply(api.addItem(
+            document.getElementById("newName").value.trim(),
+            document.getElementById("newCategory").value.trim(),
+            Number(document.getElementById("newPrice").value || 0),
+            Number(document.getElementById("newStock").value || 0),
+        ));
+        document.getElementById("newName").value = "";
+    };
+
+    document.getElementById("resetData").onclick = (event) => {
+        event.preventDefault();
+        localStorage.removeItem("kasir-go-v1");
+        location.reload();
     };
 }
 
 start().catch((error) => {
-    document.getElementById("items").innerHTML =
-        `<p class="muted">Gagal memuat WebAssembly: ${error.message}</p>`;
+    cartRows.innerHTML = `<tr><td colspan="8">Gagal memuat WebAssembly: ${escapeHtml(error.message)}</td></tr>`;
 });

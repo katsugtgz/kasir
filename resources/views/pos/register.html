@@ -1,84 +1,212 @@
 {{template "layout" .}}
 
-{{define "title"}}Kasir · Kasir Go{{end}}
+{{define "title"}}Kasir{{end}}
 
 {{define "content"}}
-<div class="split">
-    <section>
-        <h2>Barang</h2>
-        <div class="grid">
-            {{range .Items}}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-4 mb-4">
             <div class="card">
-                <div class="name">{{.Name}}</div>
-                <div class="meta">Stok {{.Stock}}{{with .SKU}} · {{.}}{{end}}</div>
-                <div class="price">Rp {{rupiah .Price}}</div>
-                <form method="POST" action="{{route "cart.store"}}">
-                    {{csrfField}}
-                    <input type="hidden" name="item_id" value="{{.ID}}">
-                    <input type="hidden" name="qty" value="1">
-                    <button class="primary" type="submit" style="width:100%;" {{if le .Stock 0}}disabled{{end}}>Tambah</button>
-                </form>
-            </div>
-            {{else}}
-            <p class="muted">Belum ada barang. Tambahkan di <a href="/catalog">katalog</a>.</p>
-            {{end}}
-        </div>
-    </section>
+                <div class="card-header">
+                    Pilih Barang
+                </div>
+                <div class="card-body">
+                    <form action="{{route "cart.store"}}" method="post">
+                        {{csrfField}}
+                        <input type="hidden" name="item_id" id="itemId">
 
-    <aside class="panel">
-        <h2>Keranjang</h2>
-        <table>
-            <thead>
-                <tr><th>Barang</th><th class="num">Qty</th><th class="num">Subtotal</th><th></th></tr>
-            </thead>
-            <tbody>
-                {{range .Lines}}
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="itemName" placeholder="Pilih barang..." readonly>
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#pilihBarang">Pilih</button>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="pilihBarang">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Pilih Barang</h5>
+                                            <button type="button" class="close" data-dismiss="modal">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="modal-body">
+                                            <table class="table table-striped">
+                                                <thead class="thead-dark">
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">Nama Barang</th>
+                                                        <th scope="col">Kategori</th>
+                                                        <th scope="col">Foto</th>
+                                                        <th scope="col">Harga</th>
+                                                        <th scope="col">Stok</th>
+                                                        <th scope="col">Opsi</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {{range $i, $row := .Items}}
+                                                        <tr>
+                                                            <th scope="row">{{inc $i}}</th>
+                                                            <td>{{$row.Item.Name}}</td>
+                                                            <td>{{$row.Category}}</td>
+                                                            <td><div class="thumb">Foto</div></td>
+                                                            <td>Rp {{rupiah $row.Item.Price}}</td>
+                                                            <td>{{$row.Item.Stock}}</td>
+                                                            <td>
+                                                                <button
+                                                                    type="button"
+                                                                    class="btn btn-sm btn-primary"
+                                                                    data-pick="{{$row.Item.ID}}"
+                                                                    data-name="{{$row.Item.Name}}"
+                                                                    data-stock="{{$row.Item.Stock}}"
+                                                                >
+                                                                    Pilih
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    {{end}}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="number" min="1" value="1" class="form-control" name="qty" id="itemQty" placeholder="Masukkan jumlah..." required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">Unit</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary float-right">Tambah</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Pembayaran
+                </div>
+                <div class="card-body">
+                    <form action="{{route "checkout"}}" method="post">
+                        {{csrfField}}
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Total Harga</label>
+
+                            <div class="input-group col-sm-10">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Rp</span>
+                                </div>
+                                <input type="number" class="form-control" name="total" value="{{.Total}}" placeholder="0" readonly required>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Total Bayar</label>
+
+                            <div class="input-group col-sm-10">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Rp</span>
+                                </div>
+                                <input type="number" class="form-control" name="paid" placeholder="0" min="{{.Total}}" required>
+                                {{with error "paid"}}<div class="invalid-feedback">{{.}}</div>{{end}}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Tanggal</label>
+
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" name="date" value="{{today}}" disabled>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary float-right">Bayar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Nama Barang</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Foto</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Jumlah</th>
+                <th scope="col">Subtotal</th>
+                <th scope="col">Opsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{if not .Lines}}
                 <tr>
+                    <td colspan="8">Belum ada barang di keranjang.</td>
+                </tr>
+            {{end}}
+            {{range $i, $line := .Lines}}
+                <tr>
+                    <th scope="row">{{inc $i}}</th>
+                    <td>{{$line.Item.Name}}</td>
+                    <td>{{$line.Category}}</td>
+                    <td><div class="thumb">Foto</div></td>
+                    <td>Rp {{rupiah $line.Item.Price}}</td>
+                    <td>{{$line.Cart.Qty}}</td>
+                    <td>Rp {{rupiah $line.Subtotal}}</td>
                     <td>
-                        {{.Item.Name}}
-                        <div class="muted">Rp {{rupiah .Item.Price}}</div>
-                    </td>
-                    <td class="num">
-                        <form method="POST" action="{{route "cart.update"}}" class="inline">
+                        <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#ubahJumlah{{inc $i}}">Ubah</button>
+                        <form action="{{route "cart.destroy"}}" method="post" class="d-inline">
                             {{csrfField}}
-                            <input type="hidden" name="item_id" value="{{.Item.ID}}">
-                            <input class="qty" type="number" name="qty" value="{{.Cart.Qty}}" min="0" max="{{.Item.Stock}}">
-                            <button type="submit">Set</button>
+                            <input type="hidden" name="item_id" value="{{$line.Item.ID}}">
+
+                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
                         </form>
-                    </td>
-                    <td class="num">Rp {{rupiah .Subtotal}}</td>
-                    <td>
-                        <form method="POST" action="{{route "cart.destroy"}}" class="inline">
-                            {{csrfField}}
-                            <input type="hidden" name="item_id" value="{{.Item.ID}}">
-                            <button class="ghost" type="submit">Hapus</button>
-                        </form>
+
+                        <div class="modal fade" id="ubahJumlah{{inc $i}}">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Ubah Jumlah '{{$line.Item.Name}}'</h5>
+                                        <button type="button" class="close" data-dismiss="modal">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <form action="{{route "cart.update"}}" method="post">
+                                            {{csrfField}}
+                                            <input type="hidden" name="item_id" value="{{$line.Item.ID}}">
+
+                                            <div class="form-group">
+                                                <div class="input-group">
+                                                    <input type="number" min="1" max="{{$line.Item.Stock}}" value="{{$line.Cart.Qty}}" class="form-control" name="qty" placeholder="Masukkan jumlah..." required>
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text">Unit</span>
+                                                        <button type="submit" class="btn btn-primary float-right">Ubah</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </td>
                 </tr>
-                {{else}}
-                <tr><td colspan="4" class="muted">Keranjang kosong.</td></tr>
-                {{end}}
-            </tbody>
-        </table>
-
-        <div class="totals"><span>Total</span><span>Rp {{rupiah .Total}}</span></div>
-
-        <form method="POST" action="{{route "checkout"}}">
-            {{csrfField}}
-            <div class="field">
-                <label for="paid">Uang diterima</label>
-                <input id="paid" name="paid" type="number" min="{{.Total}}" step="100" value="{{.Total}}" required>
-                {{with error "paid"}}<div class="error">{{.}}</div>{{end}}
-            </div>
-            <button class="primary" type="submit" style="width:100%;" {{if eq .Total 0}}disabled{{end}}>Bayar</button>
-        </form>
-
-        {{if .Lines}}
-        <form method="POST" action="{{route "cart.clear"}}" style="margin-top:10px;">
-            {{csrfField}}
-            <button class="ghost" type="submit" style="width:100%;">Kosongkan</button>
-        </form>
-        {{end}}
-    </aside>
+            {{end}}
+        </tbody>
+    </table>
 </div>
 {{end}}

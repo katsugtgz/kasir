@@ -1,98 +1,112 @@
 {{template "layout" .}}
 
-{{define "title"}}Katalog · Kasir Go{{end}}
+{{define "title"}}Katalog Barang{{end}}
 
 {{define "content"}}
-<h1>Katalog</h1>
+<div class="container">
+    <center><h1>Katalog Barang</h1></center>
 
-<section class="panel" style="margin-bottom:18px;">
-    <h2>Tambah barang</h2>
-    <form method="POST" action="{{route "catalog.items.store"}}">
-        {{csrfField}}
-        <div class="grid">
-            <div class="field">
-                <label for="name">Nama</label>
-                <input id="name" name="name" value="{{old "name"}}" required>
-                {{with error "name"}}<div class="error">{{.}}</div>{{end}}
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Tambah Barang</div>
+                <div class="card-body">
+                    <form method="POST" action="{{route "catalog.items.store"}}">
+                        {{csrfField}}
+                        <div class="form-group">
+                            <input class="form-control{{with error "name"}} is-invalid{{end}}" name="name" placeholder="Nama barang..." value="{{old "name"}}" required>
+                            {{with error "name"}}<span class="invalid-feedback">{{.}}</span>{{end}}
+                        </div>
+                        <div class="form-group">
+                            <input class="form-control" name="sku" placeholder="SKU (opsional)" value="{{old "sku"}}">
+                        </div>
+                        <div class="form-group">
+                            <select class="form-control" name="category_id">
+                                <option value="">Tanpa Kategori</option>
+                                {{range .Categories}}
+                                    <option value="{{.ID}}">{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
+                                <input class="form-control{{with error "price"}} is-invalid{{end}}" name="price" type="number" min="0" step="500" placeholder="Harga" value="{{old "price"}}" required>
+                            </div>
+                            {{with error "price"}}<span class="invalid-feedback">{{.}}</span>{{end}}
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input class="form-control{{with error "stock"}} is-invalid{{end}}" name="stock" type="number" min="0" placeholder="Stok" value="{{old "stock"}}" required>
+                                <div class="input-group-append"><span class="input-group-text">Unit</span></div>
+                            </div>
+                            {{with error "stock"}}<span class="invalid-feedback">{{.}}</span>{{end}}
+                        </div>
+                        <button class="btn btn-primary float-right" type="submit">Simpan</button>
+                    </form>
+                </div>
             </div>
-            <div class="field">
-                <label for="sku">SKU</label>
-                <input id="sku" name="sku" value="{{old "sku"}}">
+
+            <div class="card">
+                <div class="card-header">Tambah Kategori</div>
+                <div class="card-body">
+                    <form method="POST" action="{{route "catalog.categories.store"}}">
+                        {{csrfField}}
+                        <div class="form-group">
+                            <input class="form-control{{with error "name"}} is-invalid{{end}}" name="name" placeholder="Nama kategori..." value="{{old "name"}}" required>
+                            {{with error "name"}}<span class="invalid-feedback">{{.}}</span>{{end}}
+                        </div>
+                        <button class="btn btn-primary float-right" type="submit">Tambah</button>
+                    </form>
+                </div>
             </div>
-            <div class="field">
-                <label for="category_id">Kategori</label>
-                <select id="category_id" name="category_id">
-                    <option value="">Tanpa kategori</option>
-                    {{range .Categories}}
-                    <option value="{{.ID}}">{{.Name}}</option>
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-striped">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nama Barang</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Foto</th>
+                        <th scope="col">Harga</th>
+                        <th scope="col">Stok</th>
+                        <th scope="col">Opsi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range $i, $row := .Rows}}
+                        <tr>
+                            <th scope="row">{{inc $i}}</th>
+                            <td>
+                                <form method="POST" action="{{route "catalog.items.update" "item" $row.Item.ID}}" id="item-{{$row.Item.ID}}">
+                                    {{csrfField}}
+                                    <input class="form-control" name="name" value="{{$row.Item.Name}}" required>
+                                    <input type="hidden" name="sku" value="{{$row.Item.SKU}}">
+                                    <input type="hidden" name="category_id" value="{{with $row.Item.CategoryID}}{{.}}{{end}}">
+                                </form>
+                            </td>
+                            <td>{{$row.Category}}</td>
+                            <td><div class="thumb">Foto</div></td>
+                            <td>
+                                <input form="item-{{$row.Item.ID}}" class="form-control" name="price" type="number" min="0" step="500" value="{{$row.Item.Price}}" required style="width:110px;">
+                            </td>
+                            <td>
+                                <input form="item-{{$row.Item.ID}}" class="form-control" name="stock" type="number" min="0" value="{{$row.Item.Stock}}" required style="width:80px;">
+                            </td>
+                            <td>
+                                <button form="item-{{$row.Item.ID}}" class="btn btn-sm btn-primary" type="submit">Simpan</button>
+                                <form method="POST" action="{{route "catalog.items.destroy" "item" $row.Item.ID}}" class="d-inline">
+                                    {{csrfField}}
+                                    <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
                     {{end}}
-                </select>
-            </div>
-            <div class="field">
-                <label for="price">Harga (Rp)</label>
-                <input id="price" name="price" type="number" min="0" step="500" value="{{old "price"}}" required>
-                {{with error "price"}}<div class="error">{{.}}</div>{{end}}
-            </div>
-            <div class="field">
-                <label for="stock">Stok</label>
-                <input id="stock" name="stock" type="number" min="0" value="{{old "stock"}}" required>
-                {{with error "stock"}}<div class="error">{{.}}</div>{{end}}
-            </div>
+                </tbody>
+            </table>
         </div>
-        <button class="primary" type="submit">Simpan barang</button>
-    </form>
-</section>
-
-<section class="panel" style="margin-bottom:18px;">
-    <h2>Kategori baru</h2>
-    <form method="POST" action="{{route "catalog.categories.store"}}">
-        {{csrfField}}
-        <div class="row">
-            <div style="flex:1;">
-                <label for="category_name">Nama kategori</label>
-                <input id="category_name" name="name" value="{{old "name"}}" required>
-            </div>
-            <button type="submit">Tambah kategori</button>
-        </div>
-    </form>
-</section>
-
-<section class="panel">
-    <h2>Daftar barang</h2>
-    <table>
-        <thead>
-            <tr><th>Nama</th><th>Kategori</th><th class="num">Harga</th><th class="num">Stok</th><th></th></tr>
-        </thead>
-        <tbody>
-            {{range .Rows}}
-            <tr>
-                <td>
-                    <form method="POST" action="{{route "catalog.items.update" "item" .Item.ID}}" id="item-{{.Item.ID}}">
-                        {{csrfField}}
-                        <input name="name" value="{{.Item.Name}}" required>
-                        <input type="hidden" name="sku" value="{{.Item.SKU}}">
-                        <input type="hidden" name="category_id" value="{{with .Item.CategoryID}}{{.}}{{end}}">
-                    </form>
-                </td>
-                <td>{{.Category}}</td>
-                <td class="num">
-                    <input form="item-{{.Item.ID}}" name="price" type="number" min="0" step="500" value="{{.Item.Price}}" required style="width:110px;text-align:right;">
-                </td>
-                <td class="num">
-                    <input form="item-{{.Item.ID}}" name="stock" type="number" min="0" value="{{.Item.Stock}}" required style="width:80px;text-align:right;">
-                </td>
-                <td>
-                    <button form="item-{{.Item.ID}}" type="submit">Simpan</button>
-                    <form method="POST" action="{{route "catalog.items.destroy" "item" .Item.ID}}" class="inline">
-                        {{csrfField}}
-                        <button class="ghost" type="submit">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-            {{else}}
-            <tr><td colspan="5" class="muted">Belum ada barang.</td></tr>
-            {{end}}
-        </tbody>
-    </table>
-</section>
+    </div>
+</div>
 {{end}}

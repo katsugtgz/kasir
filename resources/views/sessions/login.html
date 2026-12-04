@@ -1,26 +1,71 @@
 {{template "layout" .}}
 
-{{define "title"}}Masuk · Kasir Go{{end}}
-
-{{define "header_extra"}}{{end}}
+{{define "title"}}Login{{end}}
 
 {{define "content"}}
-<div class="panel" style="max-width:420px;margin:40px auto;">
-    <h1>Masuk kasir</h1>
-    <form method="POST" action="/login">
-        {{csrfField}}
-        <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required>
-            {{with error "email"}}<div class="error">{{.}}</div>{{end}}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Login</div>
+
+                <div class="card-body">
+                    <form method="POST" action="{{route "login"}}">
+                        {{csrfField}}
+
+                        <div class="form-group row">
+                            <label for="email" class="col-md-4 col-form-label text-md-right">E-Mail Address</label>
+
+                            <div class="col-md-6">
+                                <input id="email" type="email" class="form-control{{with error "email"}} is-invalid{{end}}" name="email" value="{{old "email"}}" required autofocus>
+
+                                {{with error "email"}}
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{.}}</strong>
+                                    </span>
+                                {{end}}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label for="password" class="col-md-4 col-form-label text-md-right">Password</label>
+
+                            <div class="col-md-6">
+                                <input id="password" type="password" class="form-control{{with error "password"}} is-invalid{{end}}" name="password" required>
+
+                                {{with error "password"}}
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{.}}</strong>
+                                    </span>
+                                {{end}}
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-md-6 offset-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
+
+                                    <label class="form-check-label" for="remember">
+                                        Remember Me
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-0">
+                            <div class="col-md-8 offset-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Login
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <p class="text-center"><small>Akun demo: admin@kasir.local / kasir12345</small></p>
         </div>
-        <div class="field">
-            <label for="password">Kata sandi</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
-            {{with error "password"}}<div class="error">{{.}}</div>{{end}}
-        </div>
-        <button class="primary" type="submit" style="width:100%;">Masuk</button>
-    </form>
-    <p class="muted" style="margin-top:14px;">Akun demo: admin@kasir.local / kasir12345</p>
+    </div>
 </div>
 {{end}}

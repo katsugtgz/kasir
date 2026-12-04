@@ -1,30 +1,32 @@
 {{template "layout" .}}
 
-{{define "title"}}Transaksi · Kasir Go{{end}}
+{{define "title"}}Transaksi{{end}}
 
 {{define "content"}}
-<h1>Transaksi terakhir</h1>
+<div class="container">
+    <center><h1>Transaksi</h1></center>
 
-<section class="panel">
-    <div class="totals"><span>Omzet 50 transaksi terakhir</span><span>Rp {{rupiah .Revenue}}</span></div>
-    <table>
-        <thead>
-            <tr><th>Kode</th><th>Waktu</th><th class="num">Total</th><th class="num">Bayar</th><th class="num">Kembali</th><th></th></tr>
+    <table class="table table-striped mt-3">
+        <thead class="thead-dark">
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Nama Pengguna</th>
+                <th scope="col">Total Harga</th>
+                <th scope="col">Total Bayar</th>
+                <th scope="col">Waktu Transaksi</th>
+            </tr>
         </thead>
         <tbody>
-            {{range .Transactions}}
-            <tr>
-                <td>{{.Code}}</td>
-                <td class="muted">{{.CreatedAt.Format "02 Jan 2006 15:04"}}</td>
-                <td class="num">Rp {{rupiah .Total}}</td>
-                <td class="num">Rp {{rupiah .Paid}}</td>
-                <td class="num">Rp {{rupiah .ChangeAmount}}</td>
-                <td><a class="btn" href="{{route "transactions.show" "transaction" .ID}}">Struk</a></td>
-            </tr>
-            {{else}}
-            <tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>
+            {{range $i, $row := .Transactions}}
+                <tr onclick="window.location='{{route "transactions.show" "transaction" $row.Transaction.ID}}'" style="cursor: pointer">
+                    <th scope="row">{{inc $i}}</th>
+                    <td>{{$row.Cashier}}</td>
+                    <td>Rp {{rupiah $row.Transaction.Total}}</td>
+                    <td>Rp {{rupiah $row.Transaction.Paid}}</td>
+                    <td>{{$row.Transaction.CreatedAt.Format "2006-01-02 15:04:05"}}</td>
+                </tr>
             {{end}}
         </tbody>
     </table>
-</section>
+</div>
 {{end}}

@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
+	"go.laravel.com/date"
 
 	"kasir/commands"
 	"kasir/database/migrations"
@@ -39,6 +40,19 @@ func Options() laravel.Options {
 		ViewFuncs: func(ctx context.Context) template.FuncMap {
 			return template.FuncMap{
 				"rupiah": format.Rupiah,
+				"user": func() string {
+					if user := models.CurrentUser(ctx); user != nil {
+						return user.Name
+					}
+
+					return ""
+				},
+				"inc": func(index int) int {
+					return index + 1
+				},
+				"today": func() string {
+					return date.Now(ctx).Format("02 January 2006")
+				},
 			}
 		},
 

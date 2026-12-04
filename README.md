@@ -50,6 +50,15 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" docs/
 `.github/workflows/pages.yml` does that on every push to `master` and publishes `docs/`.
 Open the published page and the register works offline — no server, data stays in that browser.
 
+## UI
+
+The pages mirror the original Blade views one to one: white `navbar-laravel`, the narrow
+"Pilih Barang" card with its picker modal, the wide "Pembayaran" card (Total Harga / Total Bayar /
+Tanggal), the striped cart table with Ubah/Hapus, and the "Transaksi" / "Detail Transaksi" tables.
+Colors follow Laravel 5.8's compiled Bootstrap 4 build (`#3490dc` primary, `#f8fafc` background,
+`thead-dark` headers). Item photos were never committed in the original repo, so the Foto column
+renders a placeholder tile.
+
 ## Layout
 
 | Path | Purpose |

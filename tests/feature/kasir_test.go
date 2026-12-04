@@ -37,11 +37,11 @@ func TestCashierFlowReducesStockAndRecordsTransaction(t *testing.T) {
 	cashier.Post("/cart", url.Values{"item_id": {itoa(itemID)}, "qty": {"1"}}).AssertRedirect("/")
 	cashier.Post("/cart", url.Values{"item_id": {itoa(itemID)}, "qty": {"2"}}).AssertRedirect("/")
 
-	cashier.Get("/").AssertOK().AssertSee("45000")
+	cashier.Get("/").AssertOK().AssertSee("Rp 45.000")
 
 	cashier.Post("/checkout", url.Values{"paid": {"50000"}}).AssertRedirect("/transactions/1")
 
-	cashier.Get("/transactions").AssertOK().AssertSee("Rp 45.000").AssertSee("Rp 5.000")
+	cashier.Get("/transactions").AssertOK().AssertSee("Rp 45.000").AssertSee("Rp 50.000").AssertSee(user.Name)
 
 	items, err = model.Query[models.Item]().Get(cashier.Context())
 	if err != nil {
@@ -88,8 +88,8 @@ func TestCheckoutRejectsUnderpaymentAndOverSelling(t *testing.T) {
 	cashier.Post("/cart", url.Values{"item_id": {itemID}, "qty": {"2"}}).AssertRedirect("/")
 	cashier.Post("/cart", url.Values{"item_id": {itemID}, "qty": {"1"}}).AssertSee("Stok Teh Botol tinggal 2.")
 
-	cashier.Get("/").AssertOK().AssertSee("10000")
-	cashier.Get("/transactions").AssertOK().AssertSee("Belum ada transaksi")
+	cashier.Get("/").AssertOK().AssertSee("Rp 10.000")
+	cashier.Get("/transactions").AssertOK().AssertDontSee("TRX-")
 
 	cashier.Post("/checkout", url.Values{"paid": {"5000"}}).AssertSee("Uang bayar kurang")
 

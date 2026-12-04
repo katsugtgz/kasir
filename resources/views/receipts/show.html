@@ -1,37 +1,43 @@
 {{template "layout" .}}
 
-{{define "title"}}{{.Title}} · Kasir Go{{end}}
+{{define "title"}}Detail Transaksi{{end}}
 
 {{define "content"}}
-<h1>Struk {{.Transaction.Code}}</h1>
+<div class="container">
+    <center><h1>Detail Transaksi</h1></center>
+    <div class="float-right"><b>{{.Transaction.CreatedAt.Format "02 January 2006"}}</b></div>
 
-<section class="panel">
-    <p class="muted">
-        {{.Transaction.CreatedAt.Format "02 Jan 2006 15:04"}}{{with .Cashier}} · Kasir {{.}}{{end}}
-    </p>
-    <table>
-        <thead>
-            <tr><th>Barang</th><th class="num">Harga</th><th class="num">Qty</th><th class="num">Subtotal</th></tr>
+    <table class="table table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Nama Barang</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Foto</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Jumlah</th>
+                <th scope="col">Subtotal</th>
+            </tr>
         </thead>
         <tbody>
-            {{range .Details}}
-            <tr>
-                <td>{{.Name}}</td>
-                <td class="num">Rp {{rupiah .Price}}</td>
-                <td class="num">{{.Qty}}</td>
-                <td class="num">Rp {{rupiah .Subtotal}}</td>
-            </tr>
+            {{range $i, $row := .Details}}
+                <tr>
+                    <th scope="row">{{inc $i}}</th>
+                    <td>{{$row.Detail.Name}}</td>
+                    <td>{{$row.Category}}</td>
+                    <td><div class="thumb">Foto</div></td>
+                    <td>Rp {{rupiah $row.Detail.Price}}</td>
+                    <td>{{$row.Detail.Qty}}</td>
+                    <td>Rp {{rupiah $row.Detail.Subtotal}}</td>
+                </tr>
             {{end}}
         </tbody>
     </table>
-    <div class="totals"><span>Total</span><span>Rp {{rupiah .Transaction.Total}}</span></div>
-    <table>
-        <tbody>
-            <tr><th>Bayar</th><td class="num">Rp {{rupiah .Transaction.Paid}}</td></tr>
-            <tr><th>Kembali</th><td class="num">Rp {{rupiah .Transaction.ChangeAmount}}</td></tr>
-        </tbody>
-    </table>
-</section>
 
-<p style="margin-top:14px;"><a class="btn" href="{{route "transactions.index"}}">Semua transaksi</a> <a class="btn" href="{{route "home"}}">Kembali ke kasir</a></p>
+    <div class="float-right">
+        <p><b>Total Harga:</b> Rp {{rupiah .Transaction.Total}}</p>
+        <p><b>Total Bayar:</b> Rp {{rupiah .Transaction.Paid}}</p>
+        <p><b>Kembalian:</b> Rp {{rupiah .Transaction.ChangeAmount}}</p>
+    </div>
+</div>
 {{end}}

@@ -16,10 +16,11 @@ import (
 const storageKey = "kasir-go-v1"
 
 type Item struct {
-	ID    int64  `json:"id"`
-	Name  string `json:"name"`
-	Price int64  `json:"price"`
-	Stock int64  `json:"stock"`
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Category string `json:"category"`
+	Price    int64  `json:"price"`
+	Stock    int64  `json:"stock"`
 }
 
 type Line struct {
@@ -29,6 +30,7 @@ type Line struct {
 
 type SaleLine struct {
 	Name     string `json:"name"`
+	Category string `json:"category"`
 	Price    int64  `json:"price"`
 	Qty      int64  `json:"qty"`
 	Subtotal int64  `json:"subtotal"`
@@ -66,8 +68,9 @@ func main() {
 		}),
 		"addItem": js.FuncOf(func(_ js.Value, args []js.Value) any {
 			name := args[0].String()
-			price := int64(args[1].Int())
-			stock := int64(args[2].Int())
+			category := args[1].String()
+			price := int64(args[2].Int())
+			stock := int64(args[3].Int())
 
 			if name == "" {
 				return failure("Nama barang wajib diisi.")
@@ -77,7 +80,11 @@ func main() {
 			}
 
 			store.NextID++
-			store.Items = append(store.Items, Item{ID: store.NextID, Name: name, Price: price, Stock: stock})
+			if category == "" {
+				category = "Tanpa Kategori"
+			}
+
+			store.Items = append(store.Items, Item{ID: store.NextID, Name: name, Category: category, Price: price, Stock: stock})
 			store.save()
 
 			return success(store.snapshot())
@@ -192,6 +199,7 @@ func main() {
 				lines = append(lines, pos.Line{Price: item.Price, Qty: line.Qty})
 				saleLines = append(saleLines, SaleLine{
 					Name:     item.Name,
+					Category: item.Category,
 					Price:    item.Price,
 					Qty:      line.Qty,
 					Subtotal: pos.Subtotal(item.Price, line.Qty),
@@ -306,12 +314,12 @@ func storage(call func(local js.Value) js.Value) (result js.Value) {
 
 func seed() []Item {
 	return []Item{
-		{ID: 1, Name: "Nasi Goreng", Price: 18000, Stock: 40},
-		{ID: 2, Name: "Ayam Geprek", Price: 21000, Stock: 35},
-		{ID: 3, Name: "Mie Instan", Price: 9000, Stock: 60},
-		{ID: 4, Name: "Es Teh Manis", Price: 5000, Stock: 100},
-		{ID: 5, Name: "Kopi Susu", Price: 15000, Stock: 50},
-		{ID: 6, Name: "Pulpen", Price: 3000, Stock: 80},
+		{ID: 1, Name: "Nasi Goreng", Category: "Makanan", Price: 18000, Stock: 40},
+		{ID: 2, Name: "Ayam Geprek", Category: "Makanan", Price: 21000, Stock: 35},
+		{ID: 3, Name: "Mie Instan", Category: "Makanan", Price: 9000, Stock: 60},
+		{ID: 4, Name: "Es Teh Manis", Category: "Minuman", Price: 5000, Stock: 100},
+		{ID: 5, Name: "Kopi Susu", Category: "Minuman", Price: 15000, Stock: 50},
+		{ID: 6, Name: "Pulpen", Category: "Alat Tulis", Price: 3000, Stock: 80},
 	}
 }
 
