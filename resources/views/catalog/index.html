@@ -14,11 +14,11 @@
                     <form method="POST" action="{{route "catalog.items.store"}}">
                         {{csrfField}}
                         <div class="form-group">
-                            <input class="form-control{{with error "name"}} is-invalid{{end}}" name="name" placeholder="Nama barang..." value="{{old "name"}}" required>
+                            <input class="form-control{{with error "name"}} is-invalid{{end}}" name="name" placeholder="Nama barang..." value="{{old "name"}}" maxlength="80" required>
                             {{with error "name"}}<span class="invalid-feedback">{{.}}</span>{{end}}
                         </div>
                         <div class="form-group">
-                            <input class="form-control" name="sku" placeholder="SKU (opsional)" value="{{old "sku"}}">
+                            <input class="form-control" name="sku" placeholder="SKU (opsional)" value="{{old "sku"}}" maxlength="40">
                         </div>
                         <div class="form-group">
                             <select class="form-control" name="category_id">
@@ -31,13 +31,13 @@
                         <div class="form-group">
                             <div class="input-group">
                                 <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
-                                <input class="form-control{{with error "price"}} is-invalid{{end}}" name="price" type="number" min="0" step="500" placeholder="Harga" value="{{old "price"}}" required>
+                                <input class="form-control{{with error "price"}} is-invalid{{end}}" name="price" type="number" min="0" max="1000000000" step="500" placeholder="Harga" value="{{old "price"}}" required>
                             </div>
                             {{with error "price"}}<span class="invalid-feedback">{{.}}</span>{{end}}
                         </div>
                         <div class="form-group">
                             <div class="input-group">
-                                <input class="form-control{{with error "stock"}} is-invalid{{end}}" name="stock" type="number" min="0" placeholder="Stok" value="{{old "stock"}}" required>
+                                <input class="form-control{{with error "stock"}} is-invalid{{end}}" name="stock" type="number" min="0" max="100000" placeholder="Stok" value="{{old "stock"}}" required>
                                 <div class="input-group-append"><span class="input-group-text">Unit</span></div>
                             </div>
                             {{with error "stock"}}<span class="invalid-feedback">{{.}}</span>{{end}}
@@ -53,7 +53,7 @@
                     <form method="POST" action="{{route "catalog.categories.store"}}">
                         {{csrfField}}
                         <div class="form-group">
-                            <input class="form-control{{with error "name"}} is-invalid{{end}}" name="name" placeholder="Nama kategori..." value="{{old "name"}}" required>
+                            <input class="form-control" name="name" placeholder="Nama kategori..." value="{{old "name"}}" maxlength="60" required>
                             {{with error "name"}}<span class="invalid-feedback">{{.}}</span>{{end}}
                         </div>
                         <button class="btn btn-primary float-right" type="submit">Tambah</button>

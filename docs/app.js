@@ -116,10 +116,12 @@ function render(state) {
         totalBayar.value = state.total ? state.total : "";
     }
 
-    if (sales.length === 0) {
+    const visibleSales = sales.slice(0, 50);
+
+    if (visibleSales.length === 0) {
         saleRows.innerHTML = '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
     } else {
-        saleRows.innerHTML = sales
+        saleRows.innerHTML = visibleSales
             .map((sale, index) => `
                 <tr data-sale="${index}" style="cursor: pointer">
                     <th scope="row">${index + 1}</th>
@@ -131,7 +133,7 @@ function render(state) {
             .join("");
 
         saleRows.querySelectorAll("[data-sale]").forEach((row) => {
-            row.onclick = () => showDetail(sales[Number(row.dataset.sale)]);
+            row.onclick = () => showDetail(visibleSales[Number(row.dataset.sale)]);
         });
     }
 

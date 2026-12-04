@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"kasir/actions"
+	"kasir/internal/guard"
 	"kasir/internal/pos"
 	"kasir/models"
 )
@@ -41,7 +42,7 @@ type CartInput struct {
 func (f *CartInput) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.ItemID, rule.Required),
-		rule.Field(&f.Qty, rule.Required),
+		rule.Field(&f.Qty, rule.Required, rule.Min(1), rule.Max(guard.MaxQty)),
 	)
 }
 
@@ -50,7 +51,7 @@ type CheckoutInput struct {
 }
 
 func (f *CheckoutInput) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Paid, rule.Required))
+	return validation.For(f, rule.Field(&f.Paid, rule.Required, rule.Min(1), rule.Max(guard.MaxPaid)))
 }
 
 func Show(r *web.Request) *web.Response {
@@ -124,6 +125,15 @@ func AddToCart(r *web.Request) *web.Response {
 	}
 
 	if isMissing(err) {
+		lines, err := model.Query[models.Cart]().WhereEq("user_id", user.ID).Count(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+
+		if !guard.Fits(int(lines), guard.MaxCartLines) {
+			return flashBack(r, "Keranjang penuh: maksimal "+formatInt(int64(guard.MaxCartLines))+" jenis barang.")
+		}
+
 		cart := models.Cart{UserID: user.ID, ItemID: item.ID, Qty: qty}
 		if err := model.Create(r, &cart); err != nil {
 			return web.Fail(err)

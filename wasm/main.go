@@ -10,6 +10,7 @@ import (
 	"syscall/js"
 	"time"
 
+	"kasir/internal/guard"
 	"kasir/internal/pos"
 )
 
@@ -75,8 +76,23 @@ func main() {
 			if name == "" {
 				return failure("Nama barang wajib diisi.")
 			}
+			if len([]rune(name)) > guard.MaxItemName {
+				return failure("Nama barang maksimal " + strconv.Itoa(guard.MaxItemName) + " karakter.")
+			}
+			if len([]rune(category)) > guard.MaxCategoryName {
+				return failure("Kategori maksimal " + strconv.Itoa(guard.MaxCategoryName) + " karakter.")
+			}
 			if price < 0 || stock < 0 {
 				return failure("Harga dan stok tidak boleh negatif.")
+			}
+			if price > guard.MaxPrice {
+				return failure("Harga maksimal " + strconv.Itoa(guard.MaxPrice) + ".")
+			}
+			if stock > guard.MaxStock {
+				return failure("Stok maksimal " + strconv.Itoa(guard.MaxStock) + ".")
+			}
+			if !guard.Fits(len(store.Items), guard.MaxItems) {
+				return failure("Katalog penuh: maksimal " + strconv.Itoa(guard.MaxItems) + " barang.")
 			}
 
 			store.NextID++
@@ -109,6 +125,19 @@ func main() {
 			qty := int64(args[1].Int())
 			if qty < 1 {
 				qty = 1
+			}
+			if qty > guard.MaxQty {
+				return failure("Jumlah maksimal " + strconv.FormatInt(guard.MaxQty, 10) + " unit.")
+			}
+
+			inCart := false
+			for _, line := range store.Cart {
+				if line.ItemID == id {
+					inCart = true
+				}
+			}
+			if !inCart && !guard.Fits(len(store.Cart), guard.MaxCartLines) {
+				return failure("Keranjang penuh: maksimal " + strconv.Itoa(guard.MaxCartLines) + " jenis barang.")
 			}
 
 			for _, item := range store.Items {
@@ -153,6 +182,9 @@ func main() {
 
 				return success(store.snapshot())
 			}
+			if qty > guard.MaxQty {
+				return failure("Jumlah maksimal " + strconv.FormatInt(guard.MaxQty, 10) + " unit.")
+			}
 
 			for _, item := range store.Items {
 				if item.ID == id && item.Stock < qty {
@@ -178,6 +210,12 @@ func main() {
 		}),
 		"checkout": js.FuncOf(func(_ js.Value, args []js.Value) any {
 			paid := int64(args[0].Int())
+			if paid < 1 {
+				return failure("Uang bayar belum diisi.")
+			}
+			if paid > guard.MaxPaid {
+				return failure("Uang bayar melebihi batas.")
+			}
 
 			if len(store.Cart) == 0 {
 				return failure("Keranjang masih kosong. Tambahkan barang dulu.")
@@ -230,7 +268,7 @@ func main() {
 				Lines:  saleLines,
 			}
 
-			store.Sales = append([]Sale{sale}, store.Sales...)
+			store.Sales = guard.KeepNewest(append([]Sale{sale}, store.Sales...), guard.MaxSales)
 			store.Cart = nil
 			store.save()
 
@@ -271,14 +309,40 @@ func (s *Store) snapshot() state {
 }
 
 func (s *Store) save() {
-	payload, err := json.Marshal(s)
-	if err != nil {
+	if s.write() {
 		return
 	}
 
+	// Browser storage is full: keep the shop usable by dropping the oldest
+	// history before giving up on persisting.
+	s.Sales = guard.KeepNewest(s.Sales, guard.MaxSales/4)
+	if s.write() {
+		return
+	}
+
+	s.Sales = nil
+	if s.write() {
+		return
+	}
+
+	s.Items = guard.KeepNewest(s.Items, guard.MaxItems)
+	s.Cart = nil
+	s.write()
+}
+
+func (s *Store) write() bool {
+	payload, err := json.Marshal(s)
+	if err != nil {
+		return false
+	}
+
+	wrote := false
 	storage(func(local js.Value) js.Value {
+		wrote = true
 		return local.Call("setItem", storageKey, string(payload))
 	})
+
+	return wrote
 }
 
 func load() *Store {

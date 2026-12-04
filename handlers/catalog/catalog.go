@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"kasir/internal/guard"
 	"kasir/models"
 )
 
@@ -31,9 +32,10 @@ type ItemInput struct {
 
 func (f *ItemInput) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(120)),
-		rule.Field(&f.Price, rule.Required),
-		rule.Field(&f.Stock, rule.Required),
+		rule.Field(&f.Name, rule.Required, rule.Max(guard.MaxItemName)),
+		rule.Field(&f.SKU, rule.Max(guard.MaxSKU)),
+		rule.Field(&f.Price, rule.Required, rule.Min(0), rule.Max(guard.MaxPrice)),
+		rule.Field(&f.Stock, rule.Required, rule.Min(0), rule.Max(guard.MaxStock)),
 	)
 }
 
@@ -42,7 +44,7 @@ type CategoryInput struct {
 }
 
 func (f *CategoryInput) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(80)))
+	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(guard.MaxCategoryName)))
 }
 
 func Index(r *web.Request) *web.Response {
@@ -80,6 +82,15 @@ func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[ItemInput]()
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	total, err := model.Query[models.Item]().Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if !guard.Fits(int(total), guard.MaxItems) {
+		return flashBack(r, "Katalog penuh: maksimal "+itoa(guard.MaxItems)+" barang.")
 	}
 
 	item := models.Item{Name: form.Name, SKU: form.SKU, CategoryID: form.CategoryID, Price: form.Price, Stock: form.Stock}

@@ -93,7 +93,7 @@
 
                                     <div class="form-group">
                                         <div class="input-group">
-                                            <input type="number" min="1" value="1" class="form-control" id="itemQty" placeholder="Masukkan jumlah..." required>
+                                            <input type="number" min="1" max="1000" value="1" class="form-control" id="itemQty" placeholder="Masukkan jumlah..." required>
                                             <div class="input-group-append">
                                                 <span class="input-group-text">Unit</span>
                                             </div>
@@ -131,7 +131,7 @@
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text">Rp</span>
                                             </div>
-                                            <input type="number" class="form-control" id="totalBayar" placeholder="0" required>
+                                            <input type="number" class="form-control" id="totalBayar" placeholder="0" max="1000000000000" required>
                                         </div>
                                     </div>
 
@@ -190,20 +190,20 @@
                             <div class="card-body">
                                 <form id="itemForm">
                                     <div class="form-group">
-                                        <input class="form-control" id="newName" placeholder="Nama barang..." required>
+                                        <input class="form-control" id="newName" placeholder="Nama barang..." maxlength="80" required>
                                     </div>
                                     <div class="form-group">
-                                        <input class="form-control" id="newCategory" placeholder="Kategori..." value="Makanan" required>
+                                        <input class="form-control" id="newCategory" placeholder="Kategori..." value="Makanan" maxlength="60" required>
                                     </div>
                                     <div class="form-group">
                                         <div class="input-group">
                                             <div class="input-group-prepend"><span class="input-group-text">Rp</span></div>
-                                            <input class="form-control" id="newPrice" type="number" min="0" step="500" placeholder="Harga" value="10000" required>
+                                            <input class="form-control" id="newPrice" type="number" min="0" max="1000000000" step="500" placeholder="Harga" value="10000" required>
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <div class="input-group">
-                                            <input class="form-control" id="newStock" type="number" min="0" placeholder="Stok" value="10" required>
+                                            <input class="form-control" id="newStock" type="number" min="0" max="100000" placeholder="Stok" value="10" required>
                                             <div class="input-group-append"><span class="input-group-text">Unit</span></div>
                                         </div>
                                     </div>
