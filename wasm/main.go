@@ -223,7 +223,7 @@ func main() {
 			now := time.Now()
 			sale := Sale{
 				Code:   "TRX-" + now.Format("20060102-150405"),
-				At:     now.Format("02 Jan 2006 15:04"),
+				At:     now.Format("2006-01-02 15:04:05"),
 				Total:  total,
 				Paid:   paid,
 				Change: change,
