@@ -1,0 +1,13 @@
+/node_modules
+/app
+/kasir
+/storage/*.sqlite
+/storage/*.sqlite-journal
+/storage/logs/*
+!storage/logs/.gitignore
+.env
+.env.testing
+.env.local
+docs/main.wasm
+docs/wasm_exec.js
+.DS_Store

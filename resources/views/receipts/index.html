@@ -1,0 +1,30 @@
+{{template "layout" .}}
+
+{{define "title"}}Transaksi · Kasir Go{{end}}
+
+{{define "content"}}
+<h1>Transaksi terakhir</h1>
+
+<section class="panel">
+    <div class="totals"><span>Omzet 50 transaksi terakhir</span><span>Rp {{rupiah .Revenue}}</span></div>
+    <table>
+        <thead>
+            <tr><th>Kode</th><th>Waktu</th><th class="num">Total</th><th class="num">Bayar</th><th class="num">Kembali</th><th></th></tr>
+        </thead>
+        <tbody>
+            {{range .Transactions}}
+            <tr>
+                <td>{{.Code}}</td>
+                <td class="muted">{{.CreatedAt.Format "02 Jan 2006 15:04"}}</td>
+                <td class="num">Rp {{rupiah .Total}}</td>
+                <td class="num">Rp {{rupiah .Paid}}</td>
+                <td class="num">Rp {{rupiah .ChangeAmount}}</td>
+                <td><a class="btn" href="{{route "transactions.show" "transaction" .ID}}">Struk</a></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>
+            {{end}}
+        </tbody>
+    </table>
+</section>
+{{end}}

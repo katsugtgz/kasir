@@ -1,0 +1,84 @@
+{{template "layout" .}}
+
+{{define "title"}}Kasir · Kasir Go{{end}}
+
+{{define "content"}}
+<div class="split">
+    <section>
+        <h2>Barang</h2>
+        <div class="grid">
+            {{range .Items}}
+            <div class="card">
+                <div class="name">{{.Name}}</div>
+                <div class="meta">Stok {{.Stock}}{{with .SKU}} · {{.}}{{end}}</div>
+                <div class="price">Rp {{rupiah .Price}}</div>
+                <form method="POST" action="{{route "cart.store"}}">
+                    {{csrfField}}
+                    <input type="hidden" name="item_id" value="{{.ID}}">
+                    <input type="hidden" name="qty" value="1">
+                    <button class="primary" type="submit" style="width:100%;" {{if le .Stock 0}}disabled{{end}}>Tambah</button>
+                </form>
+            </div>
+            {{else}}
+            <p class="muted">Belum ada barang. Tambahkan di <a href="/catalog">katalog</a>.</p>
+            {{end}}
+        </div>
+    </section>
+
+    <aside class="panel">
+        <h2>Keranjang</h2>
+        <table>
+            <thead>
+                <tr><th>Barang</th><th class="num">Qty</th><th class="num">Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+                {{range .Lines}}
+                <tr>
+                    <td>
+                        {{.Item.Name}}
+                        <div class="muted">Rp {{rupiah .Item.Price}}</div>
+                    </td>
+                    <td class="num">
+                        <form method="POST" action="{{route "cart.update"}}" class="inline">
+                            {{csrfField}}
+                            <input type="hidden" name="item_id" value="{{.Item.ID}}">
+                            <input class="qty" type="number" name="qty" value="{{.Cart.Qty}}" min="0" max="{{.Item.Stock}}">
+                            <button type="submit">Set</button>
+                        </form>
+                    </td>
+                    <td class="num">Rp {{rupiah .Subtotal}}</td>
+                    <td>
+                        <form method="POST" action="{{route "cart.destroy"}}" class="inline">
+                            {{csrfField}}
+                            <input type="hidden" name="item_id" value="{{.Item.ID}}">
+                            <button class="ghost" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="4" class="muted">Keranjang kosong.</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+
+        <div class="totals"><span>Total</span><span>Rp {{rupiah .Total}}</span></div>
+
+        <form method="POST" action="{{route "checkout"}}">
+            {{csrfField}}
+            <div class="field">
+                <label for="paid">Uang diterima</label>
+                <input id="paid" name="paid" type="number" min="{{.Total}}" step="100" value="{{.Total}}" required>
+                {{with error "paid"}}<div class="error">{{.}}</div>{{end}}
+            </div>
+            <button class="primary" type="submit" style="width:100%;" {{if eq .Total 0}}disabled{{end}}>Bayar</button>
+        </form>
+
+        {{if .Lines}}
+        <form method="POST" action="{{route "cart.clear"}}" style="margin-top:10px;">
+            {{csrfField}}
+            <button class="ghost" type="submit" style="width:100%;">Kosongkan</button>
+        </form>
+        {{end}}
+    </aside>
+</div>
+{{end}}

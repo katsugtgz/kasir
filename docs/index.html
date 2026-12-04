@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasir Go — demo GitHub Pages</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <span class="brand">Kasir Go</span>
+    <span class="tag">WebAssembly · data tersimpan di browser ini</span>
+</header>
+
+<main>
+    <div id="flash" class="flash" hidden></div>
+
+    <div class="split">
+        <section>
+            <h2>Barang</h2>
+            <div id="items" class="grid"></div>
+        </section>
+
+        <aside class="panel">
+            <h2>Keranjang</h2>
+            <table>
+                <thead><tr><th>Barang</th><th class="num">Qty</th><th class="num">Subtotal</th><th></th></tr></thead>
+                <tbody id="cart"></tbody>
+            </table>
+            <div class="totals"><span>Total</span><span id="total">Rp 0</span></div>
+            <div class="field">
+                <label for="paid">Uang diterima</label>
+                <input id="paid" type="number" min="0" step="500" value="0">
+            </div>
+            <button id="pay" class="primary" type="button">Bayar</button>
+            <button id="clear" class="ghost" type="button">Kosongkan</button>
+
+            <h2 style="margin-top:20px;">Struk terakhir</h2>
+            <div id="receipt" class="muted">Belum ada transaksi.</div>
+        </aside>
+    </div>
+
+    <section class="panel" style="margin-top:18px;">
+        <h2>Tambah barang</h2>
+        <div class="grid">
+            <div class="field"><label for="new-name">Nama</label><input id="new-name"></div>
+            <div class="field"><label for="new-price">Harga (Rp)</label><input id="new-price" type="number" min="0" step="500" value="10000"></div>
+            <div class="field"><label for="new-stock">Stok</label><input id="new-stock" type="number" min="0" value="10"></div>
+        </div>
+        <button id="add-item" class="primary" type="button">Simpan barang</button>
+    </section>
+
+    <section class="panel" style="margin-top:18px;">
+        <h2>Riwayat transaksi</h2>
+        <table>
+            <thead><tr><th>Kode</th><th>Waktu</th><th class="num">Total</th><th class="num">Bayar</th><th class="num">Kembali</th></tr></thead>
+            <tbody id="sales"></tbody>
+        </table>
+    </section>
+</main>
+
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{{template "layout" .}}
+
+{{define "title"}}Masuk · Kasir Go{{end}}
+
+{{define "header_extra"}}{{end}}
+
+{{define "content"}}
+<div class="panel" style="max-width:420px;margin:40px auto;">
+    <h1>Masuk kasir</h1>
+    <form method="POST" action="/login">
+        {{csrfField}}
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{old "email"}}" autocomplete="username" required>
+            {{with error "email"}}<div class="error">{{.}}</div>{{end}}
+        </div>
+        <div class="field">
+            <label for="password">Kata sandi</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            {{with error "password"}}<div class="error">{{.}}</div>{{end}}
+        </div>
+        <button class="primary" type="submit" style="width:100%;">Masuk</button>
+    </form>
+    <p class="muted" style="margin-top:14px;">Akun demo: admin@kasir.local / kasir12345</p>
+</div>
+{{end}}
